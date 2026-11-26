@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoblue from "../../assets/logo-blue.png";
+import { useCart } from "../../context/CartContext";
 
 // Reads the user saved at login/register (safe if missing or corrupted)
 function getStoredUser(): { username?: string; picture?: string | null } | null {
@@ -17,6 +18,7 @@ export function Header() {
     // navigation, so it picks up the new login state after navigate("/").
     useLocation();
     const navigate = useNavigate();
+    const { itemCount } = useCart();
 
     const [imgFailed, setImgFailed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false); // profile dropdown
@@ -86,7 +88,7 @@ export function Header() {
                         </h1>
                     </div>
 
-                    {/* Right side: desktop links, profile, hamburger */}
+                    {/* Right side: desktop links, cart, profile, hamburger */}
                     <div className="flex shrink-0 items-center gap-2 lg:gap-4">
                         {/* Navigation links (desktop) */}
                         <div className="hidden items-center gap-4 lg:flex">
@@ -115,6 +117,33 @@ export function Header() {
                                 </Link>
                             </div>
                         </div>
+
+                        {/* Cart icon with item count badge */}
+                        <Link
+                            to="/cart"
+                            aria-label={`Cart, ${itemCount} items`}
+                            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-blue-600 text-[#001845] transition hover:bg-blue-600 hover:text-white"
+                        >
+                            <svg
+                                className="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="9" cy="20" r="1.5" />
+                                <circle cx="18" cy="20" r="1.5" />
+                                <path d="M2 3h3l2.7 11.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6" />
+                            </svg>
+                            {itemCount > 0 && (
+                                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#001845] px-1 text-[11px] font-bold text-white">
+                                    {itemCount}
+                                </span>
+                            )}
+                        </Link>
 
                         {/* Profile picture + logout menu (only when logged in) */}
                         {isLoggedIn && (
