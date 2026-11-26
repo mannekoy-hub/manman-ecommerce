@@ -2,6 +2,7 @@ import { Home } from './Page/Home';
 import { Category } from './Page/Category';
 import { Login } from './Page/Login';
 import { Register } from './Page/Register';
+import { Cart } from './Page/Cart';
 import { Route, Routes } from 'react-router-dom';
 
 import './App.css'
@@ -13,6 +14,7 @@ function App() {
     <Routes>
       <Route path='/' element={<Home />} />
       <Route path='/category' element={<Category />} />
+      <Route path='/Cart' element={<Cart/>}/>
       <Route path='/login' element={<Login />} />
       <Route path='/register' element={<Register />} />
     </Routes>
