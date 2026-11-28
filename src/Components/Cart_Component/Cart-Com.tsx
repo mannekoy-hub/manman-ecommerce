@@ -3,7 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 
 // UPDATED: same backend address the cart uses (images are served by /products/:id/image)
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5010";
+const API_URL = import.meta.env.VITE_API_URL;
 
 const MAX_QUANTITY = 99; // same limit as the backend
 
