@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import { useCart } from "../../context/CartContext"; // UPDATED: import the cart hook
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -88,13 +89,13 @@ function Field({
 
 export function Logincard() {
     const navigate = useNavigate();
+    const { loadCart } = useCart(); // UPDATED: get loadCart from the cart context
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // Google's button needs a pixel width, so measure the space it has
-    // (min 200 / max 400 are Google's own limits) and follow screen resizes.
+
     const googleWrapRef = useRef<HTMLDivElement>(null);
     const [googleWidth, setGoogleWidth] = useState(0);
 
@@ -124,6 +125,7 @@ export function Logincard() {
             const res = await axios.post(`${API}/auth/login`, { email, password });
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("user", JSON.stringify(res.data.user));
+            await loadCart(); // UPDATED: load this user's saved cart from the database
             navigate("/");//send back to home page
         } catch (err) {
             setError(getError(err));
@@ -141,6 +143,7 @@ export function Logincard() {
             const res = await axios.post(`${API}/auth/google`, { credential });
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("user", JSON.stringify(res.data.user));
+            await loadCart(); // UPDATED: load this user's saved cart from the database
             navigate("/");// send back to home page
         } catch (err) {
             setError(getError(err));
