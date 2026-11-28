@@ -1,83 +1,144 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import axios from "axios"; // UPDATED: axios instead of fetch
+
+// IMPORTANT: use the same base URL your login page already uses
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5010";
 
 export type CartItem = {
   productId: number;
   name: string;
-  price: number; // for display only, the server recalculates the real price
+  price: number; // comes from the database, for display only
   quantity: number;
 };
 
 type CartContextType = {
   items: CartItem[];
-  addToCart: (product: { id: number; name: string; price: number }) => void;
-  removeFromCart: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
-  clearCart: () => void;
+  loading: boolean;
+  addToCart: (product: { id: number }) => Promise<void>;
+  removeFromCart: (productId: number) => Promise<void>;
+  updateQuantity: (productId: number, quantity: number) => Promise<void>;
+  clearCart: () => Promise<void>; // empties the cart in the database too
+  loadCart: () => Promise<void>; // call after login
+  resetCart: () => void; // call on logout (clears memory only, database cart is kept)
   itemCount: number;
   subtotal: number;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
 
-const STORAGE_KEY = "manman_cart";
+// UPDATED: sends a request to the backend with axios and the user's token.
+// axios throws an error by itself when the server answers 4xx or 5xx,
+// and it turns the body into JSON for us.
+async function cartRequest(
+  method: "get" | "post" | "patch" | "delete",
+  path: string,
+  data?: unknown
+) {
+  const token = localStorage.getItem("token");
+  const response = await axios.request<{ items: CartItem[] }>({
+    method,
+    url: `${API_URL}/cart${path}`,
+    data,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return response.data;
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  // load the saved cart once, when the app starts
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // get this user's cart from the database
+  const loadCart = useCallback(async () => {
+    if (!localStorage.getItem("token")) {
+      setItems([]);
+      return;
     }
-  });
+    setLoading(true);
+    try {
+      const data = await cartRequest("get", ""); // UPDATED
+      setItems(data.items);
+    } catch (error) {
+      console.error(error);
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // save the cart every time it changes
+  // when the app starts, load the cart if the user is already logged in
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadCart();
+  }, [loadCart]);
 
-  const addToCart: CartContextType["addToCart"] = (product) => {
-    setItems((prev) => {
-      const existing = prev.find((i) => i.productId === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.productId === product.id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [
-        ...prev,
-        { productId: product.id, name: product.name, price: Number(product.price), quantity: 1 },
-      ];
-    });
+  const addToCart = async (product: { id: number }) => {
+    try {
+      const data = await cartRequest("post", "/items", {
+        productId: product.id,
+        quantity: 1,
+      }); // UPDATED
+      setItems(data.items);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const removeFromCart = (productId: number) => {
-    setItems((prev) => prev.filter((i) => i.productId !== productId));
+  const removeFromCart = async (productId: number) => {
+    try {
+      const data = await cartRequest("delete", `/items/${productId}`); // UPDATED
+      setItems(data.items);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const updateQuantity = (productId: number, quantity: number) => {
-    if (quantity < 1) return removeFromCart(productId);
-    setItems((prev) =>
-      prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
-    );
+  const updateQuantity = async (productId: number, quantity: number) => {
+    try {
+      const data = await cartRequest("patch", `/items/${productId}`, { quantity }); // UPDATED
+      setItems(data.items);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const clearCart = () => setItems([]);
+  const clearCart = async () => {
+    try {
+      const data = await cartRequest("delete", ""); // UPDATED
+      setItems(data.items);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // logout: empty the screen only. The cart stays saved in the database.
+  const resetCart = () => setItems([]);
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, itemCount, subtotal }}
+      value={{
+        items,
+        loading,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        loadCart,
+        resetCart,
+        itemCount,
+        subtotal,
+      }}
     >
       {children}
     </CartContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const context = useContext(CartContext);
   if (!context) throw new Error("useCart must be used inside <CartProvider>");
