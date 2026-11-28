@@ -18,7 +18,7 @@ export function Header() {
     // navigation, so it picks up the new login state after navigate("/").
     useLocation();
     const navigate = useNavigate();
-    const { itemCount } = useCart();
+    const { itemCount, resetCart } = useCart(); // UPDATED: also get resetCart
 
     const [imgFailed, setImgFailed] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false); // profile dropdown
@@ -63,6 +63,7 @@ export function Header() {
     const handleLogout = () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        resetCart(); // UPDATED: clears the screen only, the cart stays saved in the database
         setMenuOpen(false);
         setMobileOpen(false);
         setImgFailed(false);
