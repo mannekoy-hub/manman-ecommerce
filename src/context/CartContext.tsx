@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import axios from "axios"; // UPDATED: axios instead of fetch
 
 // IMPORTANT: use the same base URL your login page already uses
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5010";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export type CartItem = {
   productId: number;
