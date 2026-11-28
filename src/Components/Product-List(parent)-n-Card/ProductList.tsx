@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { Productcard } from "./ProductCard";
 
+
+const API = import.meta.env.VITE_API_URL;
+
 interface ApiProduct {
   id: number;
   name: string;
@@ -17,7 +20,7 @@ export function Productlist() {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const response = await axios.get<ApiProduct[]>("http://localhost:5010/products");
+        const response = await axios.get<ApiProduct[]>(`${API}`);
         setProducts(response.data);
       } catch {
         setError("Could not load products");
@@ -42,7 +45,7 @@ export function Productlist() {
             name: product.name,
             price: Number(product.price),
             image: product.image_type
-              ? `http://localhost:5010/products/${product.id}/image`
+              ? `${API}/products/${product.id}/image`
               : undefined,
           }}
         />
