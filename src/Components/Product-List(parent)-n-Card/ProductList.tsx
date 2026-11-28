@@ -38,6 +38,7 @@ export function Productlist() {
         <Productcard
           key={product.id}
           product={{
+            id: product.id,
             name: product.name,
             price: Number(product.price),
             image: product.image_type
