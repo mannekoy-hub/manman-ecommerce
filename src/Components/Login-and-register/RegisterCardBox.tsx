@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import { useCart } from "../../context/CartContext"; 
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -162,6 +163,7 @@ const FIELDS: FieldConfig[] = [
 
 export function Registercard() {
   const navigate = useNavigate();
+  const { loadCart } = useCart(); // UPDATED: get loadCart from the cart context
 
   const [values, setValues] = useState<Record<FieldName, string>>({
     username: "",
@@ -226,6 +228,7 @@ export function Registercard() {
       });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));   // add this
+      await loadCart(); // UPDATED: load this user's cart (empty for a new account)
       navigate("/");
     } catch (err) {
       setError(getError(err));
@@ -242,7 +245,8 @@ export function Registercard() {
       // handleGoogle
       const res = await axios.post(`${API}/auth/google`, { credential });
       localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));   // add this
+      localStorage.setItem("user", JSON.stringify(res.data.user));  
+      await loadCart(); // UPDATED: load this user's saved cart from the database
       navigate("/");
     } catch (err) {
       setError(getError(err));
