@@ -47,7 +47,9 @@ async function cartRequest(
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  // UPDATED: starts as true when the user is logged in, so pages like checkout
+  // wait for the cart to load after a refresh instead of thinking it is empty
+  const [loading, setLoading] = useState(() => !!localStorage.getItem("token"));
 
   // get this user's cart from the database
   const loadCart = useCallback(async () => {
