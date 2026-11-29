@@ -7,7 +7,9 @@
 -Add a cart count badge in your header.
 
 Phase	New page
- 4	     Cart page (/cart)-done
- 5	     Checkout page (/checkout, login required)-done
- 5.2  fix the header on mobile 
- 6	     Order confirmation page and "My orders" page*/
+ 4	     Cart page (/cart) -done
+ 5	     Checkout page (/checkout, login required) -done
+ 5.2  fix the header on mobile -done
+ 6	     Order confirmation page and "My orders" page -done
+ 7. make search bar work
+ 8.Categories page*/
