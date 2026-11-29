@@ -20,7 +20,7 @@ export function Productlist() {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const response = await axios.get<ApiProduct[]>(`${API}`);
+        const response = await axios.get<ApiProduct[]>(`${API}/products`);
         setProducts(response.data);
       } catch {
         setError("Could not load products");
