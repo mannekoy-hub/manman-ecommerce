@@ -1,0 +1,17 @@
+For handling many users, use a horizontally scalable architecture:
+
+**Stateless backend layer** — multiple app instances behind a load balancer; no user sessions stored in memory (use Redis/JWT).
+
+**Database** — PostgreSQL with read replicas for reads, primary for writes. Add connection pooling (PgBouncer). Index hot tables (users, products, orders, cart).
+
+**Caching** — Redis for product catalog, session data, and cart. Cache-aside pattern: check Redis first, fall back to DB.
+
+**Async work** — background jobs (email, image processing, order confirmation) via a message queue (RabbitMQ/SQS/Redis) with workers, so HTTP requests stay fast.
+
+**Image/asset storage** — serve static files from S3/Cloudflare R2 + CDN (CloudFront), not from your app server.
+
+**Frontend** — Vite build deployed to CDN/Netlify/Vercel; API calls go to your backend domain via CORS.
+
+**Monitoring** — structured logging, error tracking (Sentry), and metrics (Prometheus/Grafana) to spot bottlenecks.
+
+If you want, I can sketch this out for your specific stack (Node/Express + Prisma + React).

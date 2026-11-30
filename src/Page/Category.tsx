@@ -1,11 +1,23 @@
 import { Header } from "../Components/Navigation-Headers/Nav-Header";
+import { BottomNav } from "../Components/Navigation-Headers/Bottom-Nav";
+import { CategoryContent } from "../Components/Category-Context";
+import { useCart } from "../context/CartContext";
 
-export function Category(){
-  return(
+export function Category() {
+  const { itemCount, resetCart } = useCart();
+  const isLoggedIn = !!localStorage.getItem("token");
+
+  const onLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    resetCart();
+  };
+
+  return (
     <>
-     <Header></Header>
-    <h1 className="text-[50px]">Category</h1>
+      <Header />
+      <CategoryContent />
+      <BottomNav isLoggedIn={isLoggedIn} itemCount={itemCount} onLogout={onLogout} />
     </>
-  );  
-
+  );
 }

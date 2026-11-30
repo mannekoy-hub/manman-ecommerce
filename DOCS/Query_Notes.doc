@@ -1,0 +1,56 @@
+//==================DELETE DUPLICATE PRODUCTS==================================================================
+-1. Preview the duplicates (this only reads, nothing is deleted)
+}
+SELECT name, COUNT(*) AS copies, ARRAY_AGG(id ORDER BY id) AS ids
+FROM products
+GROUP BY name
+HAVING COUNT(*) > 1
+ORDER BY name;
+}
+
+2. Delete the extra copies, keeping the oldest one of each product
+}
+DELETE FROM products
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id, ROW_NUMBER() OVER (PARTITION BY name ORDER BY id) AS rn
+    FROM products
+  ) t
+  WHERE rn > 1
+);
+}
+
+3. Check the result
+}
+SELECT COUNT(*) FROM products;
+}
+//================================================================================================================
+
+
+
+//====================================Find picture that has NO image type==============================================
+-see whats image type i null-
+}
+SELECT id, name, image_type, LENGTH(image_data) AS bytes
+FROM products
+ORDER BY (image_data IS NULL) DESC, name;
+}
+
+-Delete them by id. First check that you have the right rows-
+}
+SELECT id, name, image_type
+FROM products
+WHERE id IN (20, 25, 27)
+   OR name IN ('Mens Linen Solid', 'Hunter Davenport', 'Mens Sweater')
+ORDER BY name;
+}
+
+-next-
+}
+DELETE FROM products WHERE id IN (20, 25, 27);
+}
+
+-check the count-
+}
+SELECT COUNT(*) FROM products;
+}
