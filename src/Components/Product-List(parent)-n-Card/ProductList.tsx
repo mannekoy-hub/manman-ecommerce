@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom"; // UPDATED: read the search text from the page address
+import { useSearchParams } from "react-router-dom"; // read the search text from the page address
 import axios from "axios";
 import { Productcard } from "./ProductCard";
 
@@ -8,19 +8,28 @@ interface ApiProduct {
   name: string;
   price: number | string;
   image_type: string | null;
+  ratings?: number | string | null; // UPDATED: rating from the API (0 to 5), optional
+}
+const API_URL = import.meta.env.VITE_API_URL;
+
+// UPDATED: turns the API value into a number, or undefined when there is no usable rating
+function parseRating(value: ApiProduct["ratings"]): number | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
 }
 
 export function Productlist() {
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchParams] = useSearchParams(); // UPDATED
-  const search = (searchParams.get("q") ?? "").trim(); // UPDATED: what the customer typed in the search bar
+  const [searchParams] = useSearchParams();
+  const search = (searchParams.get("q") ?? "").trim(); // what the customer typed in the search bar
 
   useEffect(() => {
     async function loadProducts() {
       try {
-        const response = await axios.get<ApiProduct[]>("http://localhost:5010/products");
+        const response = await axios.get<ApiProduct[]>(`${API_URL}/products`);
         setProducts(response.data);
       } catch {
         setError("Could not load products");
@@ -35,13 +44,13 @@ export function Productlist() {
   if (loading) return <p className="p-8 text-center">Loading...</p>;
   if (error) return <p className="p-8 text-center text-red-600">{error}</p>;
 
-  // UPDATED: keep only the products whose name contains every word that was typed (ignores capital letters)
+  // keep only the products whose name contains every word that was typed (ignores capital letters)
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
   const visibleProducts = products.filter((product) =>
     terms.every((term) => product.name.toLowerCase().includes(term))
   );
 
-  // UPDATED: message when nothing matches
+  // message when nothing matches
   if (visibleProducts.length === 0) {
     return (
       <p className="p-8 text-center font-semibold text-[#001845]/70">
@@ -52,7 +61,7 @@ export function Productlist() {
 
   return (
     <>
-      {/* UPDATED: result count while searching */}
+      {/* result count while searching */}
       {search && (
         <p
           aria-live="polite"
@@ -71,8 +80,9 @@ export function Productlist() {
               name: product.name,
               price: Number(product.price),
               image: product.image_type
-                ? `http://localhost:5010/products/${product.id}/image`
+                ? `${API_URL}/products/${product.id}/image`
                 : undefined,
+              ratings: parseRating(product.ratings), // UPDATED: passed to the card
             }}
           />
         ))}
