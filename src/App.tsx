@@ -1,4 +1,4 @@
-import { Home } from './Page/Home';
+import Home from './Page/Home';
 import { Category } from './Page/Category';
 import { Login } from './Page/Login';
 import { Register } from './Page/Register';
