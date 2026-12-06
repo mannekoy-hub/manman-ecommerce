@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom"; 
 import axios from "axios";
 import { Productcard } from "./Product-List(parent)-n-Card/ProductCard";
-import { Searchbar } from "./SearchBar";
+//import { Searchbar } from "./SearchBar";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -86,11 +86,10 @@ export function CategoryContent() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6"> {/* UPDATED: no pb-24 here, BottomNav already adds it to the body */}
-      <h1 className="text-3xl font-black text-[#001845] sm:text-4xl">Categories</h1>
+      <h1 className="text-3xl font-black text-[#001845] sm:text-4xl"></h1>
 
       {/* Search */}
       <div className="mt-4">
-        <Searchbar />
       </div>
 
       {/* Category tabs (scroll sideways on phones) */}
@@ -132,7 +131,7 @@ export function CategoryContent() {
               }`}
         </p>
         <label className="flex items-center gap-2 text-sm font-semibold text-[#001845]">
-          Sort
+        
           <select
             value={sort}
             onChange={(e) => updateParam("sort", e.target.value === "default" ? "" : e.target.value)}
